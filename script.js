@@ -1,5 +1,6 @@
 const svg = document.getElementById("drawingSvg");
 const canvas = document.getElementById("drawCanvas");
+const portraitImage = document.getElementById("portraitImage");
 const ctx = canvas.getContext("2d");
 const paper = document.getElementById("paper");
 const titleEl = document.getElementById("currentTitle");
@@ -49,12 +50,14 @@ const drawings = {
     "M185 365 Q300 375 415 365"
   ]}
 };
+const portraitDrawing = {title:"Virat Kohli", image:true};
 let current="dog", mode="auto", animations=[], raf=null, startedAt=0, elapsed=0, totalDuration=9000, isDrawing=false, lastPoint=null, strokes=[], activeStroke=null;
 
-function clearAnimation(){if(raf) cancelAnimationFrame(raf);raf=null;svg.innerHTML="";animations=[];elapsed=0;updateProgress(0);}
+function clearAnimation(){if(raf) cancelAnimationFrame(raf);raf=null;svg.innerHTML="";animations=[];elapsed=0;portraitImage.style.display="none";portraitImage.style.clipPath="inset(100% 0 0 0)";portraitImage.style.opacity="1";updateProgress(0);}
 function buildDrawing(){
   clearAnimation();
-  const data=drawings[current]; titleEl.textContent=data.title;
+  const data=current==="virat"?portraitDrawing:drawings[current]; titleEl.textContent=data.title;
+  if(data.image){portraitImage.style.display="block";portraitImage.style.opacity=mode==="manual"?".28":"1";svg.style.display="none";totalDuration=15000;if(mode==="manual")showManual();else showAuto();return;}
   data.paths.forEach((d,i)=>{
     const p=document.createElementNS("http://www.w3.org/2000/svg","path");
     p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke","#55514b");
@@ -72,6 +75,13 @@ function updateProgress(value){const pct=Math.max(0,Math.min(100,value));progres
 function tick(now){
   if(!startedAt) startedAt=now-elapsed;
   elapsed=now-startedAt;let done=0;
+  if(current==="virat"){
+    const pct=Math.max(0,Math.min(100,elapsed/totalDuration*100));
+    portraitImage.style.clipPath=`inset(0 0 ${100-pct}% 0)`;
+    updateProgress(pct);
+    if(pct>=100){raf=null;playBtn.disabled=false;pauseBtn.disabled=true;playBtn.textContent="▶ Play again";return;}
+    raf=requestAnimationFrame(tick);return;
+  }
   animations.forEach(a=>{const t=Math.max(0,Math.min(1,(elapsed-a.delay)/a.duration));a.path.style.strokeDashoffset=a.length*(1-t);if(t===1)done++;});
   updateProgress(elapsed/totalDuration*100);
   if(done===animations.length){raf=null;playBtn.disabled=false;pauseBtn.disabled=true;playBtn.textContent="▶ Play again";return;}
@@ -79,8 +89,8 @@ function tick(now){
 }
 function play(){if(mode!=="auto")return;if(raf)return;if(elapsed>=totalDuration){elapsed=0;animations.forEach(a=>a.path.style.strokeDashoffset=a.length);}startedAt=0;playBtn.disabled=true;pauseBtn.disabled=false;raf=requestAnimationFrame(tick);}
 function pause(){if(raf){cancelAnimationFrame(raf);raf=null;playBtn.disabled=false;pauseBtn.disabled=true;}}
-function showAuto(){canvas.style.display="none";svg.style.display="block";manualControls.classList.remove("show");playBtn.disabled=false;pauseBtn.disabled=true;playBtn.textContent="▶ Play drawing";modeHint.textContent="Watch the pencil draw the picture stroke by stroke.";progressLabel.textContent="Ready to draw";}
-function showManual(){pause();svg.style.display="none";canvas.style.display="block";manualControls.classList.add("show");playBtn.disabled=true;pauseBtn.disabled=true;modeHint.textContent="Draw directly on the notebook with your finger or mouse.";updateProgress(0);}
+function showAuto(){canvas.style.display="none";svg.style.display=current==="virat"?"none":"block";portraitImage.style.display=current==="virat"?"block":"none";portraitImage.style.opacity="1";manualControls.classList.remove("show");playBtn.disabled=false;pauseBtn.disabled=true;playBtn.textContent="▶ Play drawing";modeHint.textContent="Watch the pencil draw the picture stroke by stroke.";progressLabel.textContent="Ready to draw";}
+function showManual(){pause();svg.style.display="none";portraitImage.style.display=current==="virat"?"block":"none";portraitImage.style.opacity=current==="virat"?".28":"1";canvas.style.display="block";manualControls.classList.add("show");playBtn.disabled=true;pauseBtn.disabled=true;modeHint.textContent="Draw directly on the notebook with your finger or mouse.";updateProgress(0);}
 function setMode(next){mode=next;document.getElementById("autoMode").classList.toggle("selected",mode==="auto");document.getElementById("manualMode").classList.toggle("selected",mode==="manual");if(mode==="auto")showAuto();else showManual();}
 function coords(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*canvas.width,y:(e.clientY-r.top)/r.height*canvas.height};}
 function drawLine(a,b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
@@ -103,7 +113,9 @@ document.getElementById("downloadBtn").onclick=()=>{
   c.fillStyle="#fffefa";c.fillRect(0,0,out.width,out.height);
   for(let y=48;y<645;y+=48){c.strokeStyle="#dce8f2";c.lineWidth=1;c.beginPath();c.moveTo(0,y);c.lineTo(900,y);c.stroke();}
   c.strokeStyle="#e9a8a0";c.beginPath();c.moveTo(70,0);c.lineTo(70,645);c.stroke();
-  if(mode==="manual"){c.drawImage(canvas,0,0,900,645);}else{
+  if(mode==="manual"){if(current==="virat")c.drawImage(portraitImage,0,0,900,645);c.drawImage(canvas,0,0,900,645);}else if(current==="virat"){
+    c.drawImage(portraitImage,0,0,900,645);save(out);return;
+  }else{
     const clone=svg.cloneNode(true);clone.setAttribute("width","900");clone.setAttribute("height","645");
     clone.querySelectorAll("path").forEach(p=>{p.style.strokeDasharray="none";p.style.strokeDashoffset="0";});
     const data=new XMLSerializer().serializeToString(clone);const img=new Image();const blob=new Blob([data],{type:"image/svg+xml;charset=utf-8"});const url=URL.createObjectURL(blob);
