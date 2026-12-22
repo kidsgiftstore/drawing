@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4efe5">
+  <title>AI Drawing Studio — Learn to Draw</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-icon">✎</span> AI Drawing Studio</a>
+    <span class="top-note">Draw • Learn • Create</span>
+  </header>
+
+  <main class="app">
+    <section class="intro">
+      <p class="eyebrow">YOUR DIGITAL SKETCHBOOK</p>
+      <h1>Let's draw something amazing.</h1>
+      <p>Watch each pencil stroke or pick up your pencil and draw it yourself.</p>
+    </section>
+
+    <section class="workspace">
+      <aside class="tools-panel">
+        <div class="panel-heading">
+          <h2>Choose a drawing</h2>
+          <span class="tiny-label">START HERE</span>
+        </div>
+        <div class="drawing-list" id="drawingList">
+          <button class="drawing-choice active" data-drawing="dog"><span class="choice-emoji">🐶</span><span><b>Happy Dog</b><small>Easy · Animal</small></span></button>
+          <button class="drawing-choice" data-drawing="flower"><span class="choice-emoji">🌼</span><span><b>Flower</b><small>Easy · Nature</small></span></button>
+          <button class="drawing-choice" data-drawing="house"><span class="choice-emoji">🏠</span><span><b>Little House</b><small>Easy · Objects</small></span></button>
+        </div>
+        <div class="mode-card">
+          <h3>Drawing mode</h3>
+          <div class="mode-switch">
+            <button id="autoMode" class="mode-btn selected">▶ Auto</button>
+            <button id="manualMode" class="mode-btn">✎ Manual</button>
+          </div>
+          <p id="modeHint">Watch the pencil draw the picture stroke by stroke.</p>
+        </div>
+        <div class="tip-card"><span>💡</span><p><b>Drawing tip</b><br>Start with light strokes. You can add darker details later.</p></div>
+      </aside>
+
+      <section class="paper-area">
+        <div class="paper-toolbar">
+          <div><span class="live-dot"></span><span id="currentTitle">Happy Dog</span></div>
+          <span class="paper-subtitle">MY DRAWING NOTEBOOK</span>
+        </div>
+        <div class="notebook-wrap">
+          <div class="spiral" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="paper" id="paper">
+            <div class="red-margin"></div>
+            <svg id="drawingSvg" viewBox="0 0 600 430" role="img" aria-label="Pencil drawing preview"></svg>
+            <canvas id="drawCanvas" width="600" height="430" aria-label="Draw here with your finger or mouse"></canvas>
+            <div class="paper-watermark">PRACTICE MAKES PROGRESS</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="primary-controls">
+            <button class="action-btn primary" id="playBtn">▶ Play drawing</button>
+            <button class="action-btn" id="pauseBtn" disabled>Ⅱ Pause</button>
+            <button class="action-btn" id="restartBtn">↻ Restart</button>
+          </div>
+          <div class="progress-row"><span id="progressLabel">Ready to draw</span><span id="progressPercent">0%</span></div>
+          <div class="progress-track"><div id="progressBar"></div></div>
+          <div class="manual-controls" id="manualControls">
+            <label for="brushSize">Pencil size <span id="brushValue">3 px</span></label>
+            <input id="brushSize" type="range" min="1" max="10" value="3">
+            <button class="action-btn" id="undoBtn">↶ Undo</button>
+            <button class="action-btn" id="clearBtn">Clear page</button>
+          </div>
+          <div class="bottom-controls">
+            <label>Speed <select id="speedSelect"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.7">Fast</option></select></label>
+            <button class="action-btn save-btn" id="downloadBtn">↓ Download drawing</button>
+          </div>
+        </div>
+      </section>
+    </section>
+    <footer>Made for curious minds. Keep practicing and enjoy drawing!</footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
